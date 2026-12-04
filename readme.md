@@ -24,13 +24,19 @@ ___
 
 ## 🎃 Supported Holidays
 - 🎆 New Year's Day
+- 🦫 Groundhog Day
 - 💝 Valentine's Day  
+- 🎩 Presidents' Day
 - 🍀 St. Patrick's Day
 - 🐰 Easter
+- 💐 Mother's Day
 - 🇺🇸 Memorial Day
+- 👔 Father's Day
+- ❤️🖤💚 Juneteenth
 - 🎆 4th of July
 - 🛠️ Labor Day
 - 🎃 Halloween
+- 🎖️ Veterans Day
 - 🦃 Thanksgiving
 - 🎅 Christmas
 
