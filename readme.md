@@ -32,7 +32,6 @@ ___
 - 💐 Mother's Day
 - 🇺🇸 Memorial Day
 - 👔 Father's Day
-- ❤️🖤💚 Juneteenth
 - 🎆 4th of July
 - 🛠️ Labor Day
 - 🎃 Halloween
