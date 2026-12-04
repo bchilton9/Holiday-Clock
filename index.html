@@ -84,9 +84,9 @@
   /* Runner (character) styles */
   .runner {
     position: absolute;
-    bottom: 10%;
-    left: -30%;
-    height: 70vh;
+    bottom: 7%;
+    left: -45vw;
+    height: min(70vh, 360px);
     width: auto;
     z-index:9999;
     pointer-events:none;
@@ -95,16 +95,22 @@
     filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45));
   }
   
-  .runner svg {
+  .runner img {
     height: 100%;
     width: auto;
+    display:block;
+    animation: characterStride 0.42s ease-in-out infinite alternate;
   }
 
   @keyframes runAcross { 
-    0% { left: -30%; } 
-    100% { left: 130%; } 
+    0% { left: -45vw; }
+    100% { left: 125vw; }
   }
   @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes characterStride {
+    from { transform: rotate(-1.5deg) scaleY(0.985); }
+    to { transform: rotate(1.5deg) scaleY(1.015); }
+  }
 
   /* small pulse */
   .festive { animation: pulseColor 2.6s ease-in-out infinite; }
@@ -801,15 +807,24 @@ function createWorkerSVG() {
   return svg;
 }
 
-const CHARACTER_CREATORS = {
-  turkey: createTurkeySVG,
-  santa: createSantaSVG,
-  pumpkin: createPumpkinSVG,
-  bunny: createBunnySVG,
-  cupid: createCupidSVG,
-  firework: createFireworkSVG,
-  leprechaun: createLeprechaunSVG,
-  worker: createWorkerSVG
+/*
+  Character artwork lives in small, indexed PNGs rather than being drawn from
+  hundreds of SVG shapes at runtime.  This is friendlier to the Pi 3B's browser
+  and gives the clock proper illustrated characters on low-cost TFT displays.
+*/
+const CHARACTER_ASSETS = {
+  santa:             'assets/characters/santa.png',
+  grouch:            'assets/characters/holiday-grouch.png',
+  christmasTree:     'assets/characters/christmas-tree.png',
+  cupid:             'assets/characters/cupid.png',
+  bunny:             'assets/characters/easter-bunny.png',
+  leprechaun:        'assets/characters/leprechaun.png',
+  pumpkin:           'assets/characters/pumpkin.png',
+  turkey:            'assets/characters/turkey.png',
+  uncleSam:          'assets/characters/uncle-sam.png',
+  newYearsClock:     'assets/characters/new-years-clock.png',
+  worker:            'assets/characters/worker.png',
+  patrioticEagle:    'assets/characters/patriotic-eagle.png'
 };
 
 let runnerTimeout = null;
@@ -817,15 +832,15 @@ let prevActiveKey = null;
 
 const RUNNERS_BY_HOLIDAY = {
   thanksgiving: ["turkey"],
-  christmas: ["santa"],
-  newyears: ["firework"],
+  christmas: ["santa", "grouch", "christmasTree"],
+  newyears: ["newYearsClock", "santa"],
   valentine: ["cupid"],
   stpatricks: ["leprechaun"],
   easter: ["bunny"],
   halloween: ["pumpkin"],
-  independence: ["firework"],
+  independence: ["uncleSam", "patrioticEagle"],
   labor: ["worker"],
-  memorial: ["firework"]
+  memorial: ["patrioticEagle", "uncleSam"]
 };
 
 function randomBetween(min, max) { return Math.floor(Math.random()*(max-min))+min; }
@@ -836,26 +851,44 @@ function pickRunnerForHoliday(key){
   return arr[Math.floor(Math.random()*arr.length)];
 }
 
+function preloadHolidayCharacters(key){
+  (RUNNERS_BY_HOLIDAY[key] || []).forEach(characterKey => {
+    const image = new Image();
+    image.src = CHARACTER_ASSETS[characterKey];
+  });
+}
+
 async function spawnRunner(holidayKey, forceSpawn = false){
   if(!holidayKey) return;
   if(!forceSpawn && Math.random() < 0.45) return scheduleNextRunner();
 
   const runnerKey = pickRunnerForHoliday(holidayKey);
-  const creator = CHARACTER_CREATORS[runnerKey];
-  if(!creator) return scheduleNextRunner();
+  const source = CHARACTER_ASSETS[runnerKey];
+  if(!source) return scheduleNextRunner();
 
   const el = document.createElement('div');
   el.className = 'runner';
   const vw = Math.max(document.documentElement.clientWidth, window.innerWidth || 480);
   const duration = Math.max(4, Math.round(RUN_DURATION_BASE_SEC * (vw / 480)));
 
-  const svg = creator();
-  el.appendChild(svg);
+  const image = document.createElement('img');
+  image.alt = '';
+  image.decoding = 'async';
 
-  document.body.appendChild(el);
-  el.style.animation = `runAcross ${duration}s linear, bob 0.6s ease-in-out infinite`;
-  
-  el.addEventListener('animationend', ()=> el.remove());
+  const startRun = () => {
+    if(el.isConnected) return;
+    document.body.appendChild(el);
+    el.style.animation = `runAcross ${duration}s linear, bob 0.6s ease-in-out infinite`;
+  };
+  image.addEventListener('load', startRun, { once:true });
+  image.addEventListener('error', () => el.remove(), { once:true });
+  image.src = source;
+  el.appendChild(image);
+  if(image.complete && image.naturalWidth) startRun();
+
+  el.addEventListener('animationend', event => {
+    if(event.animationName === 'runAcross') el.remove();
+  });
 
   if(!forceSpawn) scheduleNextRunner();
 }
@@ -892,6 +925,7 @@ updateClockAndCountdown();
   if(active.active){
     colorIndex = 0;
     startColorCycle(active.key);
+    preloadHolidayCharacters(active.key);
     scheduleNextRunner();
   } else {
     startColorCycle(null);
@@ -906,6 +940,7 @@ updateClockAndCountdown();
         prevActiveKey = activeNow.key;
         colorIndex = 0;
         startColorCycle(activeNow.key);
+        preloadHolidayCharacters(activeNow.key);
         scheduleNextRunner();
       }
     } else {

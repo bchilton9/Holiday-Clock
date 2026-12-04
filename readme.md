@@ -14,7 +14,8 @@ ___
 - **Automatic holiday detection** — Activates 2 weeks before each holiday
 - **Dynamic color themes** — Cycles through vibrant, TFT-optimized colors for each holiday
 - **Accurate countdowns** — Fixed day-counting logic ensures correct "days until" display
-- **Animated characters** — SVG-based runners (turkey, Santa, pumpkin, bunny, etc.) that appear randomly
+- **Illustrated character runners** — lightweight transparent PNG characters that appear randomly
+- **Multiple holiday characters** — Christmas rotates Santa, a green holiday grouch, and a decorated tree; other themed characters are ready for their holiday windows
 - **Touch-friendly testing** — Tap the countdown text to spawn a character on demand
 - **Auto-scaling** — Adapts to any screen size, from 3.5" Pi displays to full desktop
 - **Daily auto-refresh** — Reloads at midnight to keep countdowns accurate
@@ -89,7 +90,7 @@ ___
 
 ## 🛠️ Technical Details
 - **Pure HTML/CSS/JS** — No dependencies, frameworks, or build tools
-- **SVG characters** — Crisp at any resolution, no sprite sheets needed
+- **Indexed PNG character art** — compact, colorful artwork that loads quickly on Raspberry Pi 3B kiosks
 - **Responsive design** — Auto-scales based on viewport dimensions
 - **Optimized for cheap TFT screens** — High saturation colors that won't wash out
 - **Holiday calculations** — Handles movable holidays (Easter, Thanksgiving, etc.) correctly
