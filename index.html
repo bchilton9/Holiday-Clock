@@ -84,9 +84,11 @@
   /* Runner (character) styles */
   .runner {
     position: absolute;
-    bottom: 5%;
+    bottom: 3vh;
     left: -45vw;
-    height: min(55vh, 260px);
+    /* Keep this to simple, older-Chromium-safe sizing for Pi kiosks. */
+    height: 52vh;
+    max-height: 240px;
     width: auto;
     z-index:9999;
     pointer-events:none;
